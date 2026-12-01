@@ -115,68 +115,91 @@ initScrollReveal();
 // Lookbook Slider
 // ==========================================================================
 
+
 function initLookbookSlider() {
-    const slides = document.querySelectorAll('.lookbook-slide');
+    const slider = document.querySelector('.lookbook-slider');
     const prevBtn = document.querySelector('.lookbook-prev');
     const nextBtn = document.querySelector('.lookbook-next');
-    let currentSlide = 0;
-    
-    if (!slides.length) return;
-    
-    // Additional slides (add more images programmatically)
+
+    if (!slider) return;
+
     const additionalSlides = [
         {
-            image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1600&q=80',
-            label: 'SUMMER COLLECTION 2024',
-            title: 'Natural Grace'
+            image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1600&q=85',
+            label: 'THE EVERYDAY EDIT',
+            title: 'Effortless Style'
         },
         {
-            image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=80',
-            label: 'AUTUMN COLLECTION 2024',
-            title: 'Warm Embrace'
+            image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=85',
+            label: 'NEW SEASON',
+            title: 'Soft & Sophisticated'
+        },
+        {
+            image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1600&q=85',
+            label: 'MODERN WOMAN',
+            title: 'The Statement Edit'
+        },
+        {
+            image: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1600&q=85',
+            label: 'CITY TO EVENING',
+            title: 'Modern Muse'
+        },
+        {
+            image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600&q=85',
+            label: 'QUEEN’S PICKS',
+            title: 'Style Your Way'
         }
     ];
-    
-    // Add additional slides to DOM
-    const slider = document.querySelector('.lookbook-slider');
+
     additionalSlides.forEach(slide => {
         const slideHTML = `
             <div class="lookbook-slide">
-                <img src="${slide.image}" alt="${slide.title}" class="lookbook-image">
-                <div class="lookbook-caption fade-in">
+                <img
+                    src="${slide.image}"
+                    alt="${slide.title}"
+                    class="lookbook-image"
+                    loading="lazy"
+                >
+                <div class="lookbook-caption">
                     <span class="lookbook-label">${slide.label}</span>
                     <h3 class="lookbook-title">${slide.title}</h3>
                 </div>
             </div>
         `;
+
         slider.insertAdjacentHTML('beforeend', slideHTML);
     });
-    
-    // Update slides NodeList
-    const allSlides = document.querySelectorAll('.lookbook-slide');
-    
-    function showSlide(n) {
+
+    const allSlides = slider.querySelectorAll('.lookbook-slide');
+    let currentSlide = 0;
+
+    function showSlide(index) {
         allSlides.forEach(slide => slide.classList.remove('active'));
-        currentSlide = (n + allSlides.length) % allSlides.length;
+
+        currentSlide = (index + allSlides.length) % allSlides.length;
+
         allSlides[currentSlide].classList.add('active');
     }
-    
-    function nextSlide() {
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            showSlide(currentSlide - 1);
+        });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            showSlide(currentSlide + 1);
+        });
+    }
+
+    showSlide(0);
+
+    setInterval(() => {
         showSlide(currentSlide + 1);
-    }
-    
-    function prevSlide() {
-        showSlide(currentSlide - 1);
-    }
-    
-    if (prevBtn && nextBtn) {
-        prevBtn.addEventListener('click', prevSlide);
-        nextBtn.addEventListener('click', nextSlide);
-    }
-    
-    // Auto-advance slides every 5 seconds
-    setInterval(nextSlide, 5000);
+    }, 5000);
 }
+
 
 // Initialize lookbook slider
 initLookbookSlider();
