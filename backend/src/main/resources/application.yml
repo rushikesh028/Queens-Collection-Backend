@@ -3,13 +3,14 @@ spring:
     name: queens-collection-backend
 
   datasource:
-    url: jdbc:mysql://localhost:3306/queens_collection?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-    username: root
-    password: root
+    # Set SPRING_DATASOURCE_URL to the full TiDB JDBC URL in Render.
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/queens_collection?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
-      maximum-pool-size: 20
-      minimum-idle: 5
+      maximum-pool-size: 10
+      minimum-idle: 2
       idle-timeout: 300000
       connection-timeout: 20000
 
@@ -27,8 +28,8 @@ spring:
 
   data:
     redis:
-      host: localhost
-      port: 6379
+      # Use rediss://... for Upstash TLS connections in production.
+      url: ${SPRING_DATA_REDIS_URL:redis://localhost:6379}
       timeout: 2000ms
       lettuce:
         pool:
@@ -48,7 +49,7 @@ spring:
     default-property-inclusion: non_null
 
 server:
-  port: 8080
+  port: ${PORT:8080}
   error:
     include-message: always
     include-binding-errors: always
@@ -70,14 +71,14 @@ springdoc:
     operations-sorter: method
     tags-sorter: alpha
 
-# JWT Configuration
+# Set JWT_SECRET as a long random secret in Render.
 app:
   jwt:
-    secret: ${JWT_SECRET:QueensCollectionSecretKeyForJwtTokenGenerationMustBeLongEnough256BitsMinimum}
-    access-token-expiration-ms: 900000          # 15 minutes
-    refresh-token-expiration-ms: 604800000      # 7 days
+    secret: ${JWT_SECRET:local-development-only-change-this-secret-before-deploying-queens-collection}
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000
   cors:
-    allowed-origins: http://localhost:3000,http://localhost:5500,http://127.0.0.1:5500,http://localhost:8080
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5500,http://127.0.0.1:5500,http://localhost:8080}
     allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
     allowed-headers: "*"
     allow-credentials: true
