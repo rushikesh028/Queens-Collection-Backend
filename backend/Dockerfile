@@ -1,10 +1,10 @@
 FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /app
+COPY .mvn/settings.xml /root/.m2/settings.xml
 COPY pom.xml .
 COPY src ./src
 
-# Maven Central can temporarily return HTTP 429. Retry the complete dependency
-# resolution/build with increasing delays before failing the Docker build.
+# Retry dependency resolution in case the Maven mirror is temporarily unavailable.
 RUN for attempt in 1 2 3 4 5; do \
       if mvn -B -ntp -DskipTests package; then \
         exit 0; \
